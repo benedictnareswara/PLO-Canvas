@@ -1,5 +1,5 @@
 /**
- * Seeds MongoDB with the Sampoerna University CS 2024 curriculum, users,
+ * Seeds MongoDB with the American University of Indonesia CS 2024 curriculum, users,
  * offerings, assessments and deterministic grades.
  *
  *   npm run seed            (drops the database first, then repopulates)

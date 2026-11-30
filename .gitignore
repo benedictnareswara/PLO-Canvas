@@ -42,8 +42,3 @@ next-env.d.ts
 
 # env template is safe to commit
 !.env.example
-
-# local AI/editor tooling
-.claude/
-AGENTS.md
-CLAUDE.md

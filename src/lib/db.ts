@@ -18,7 +18,7 @@ globalForMongo.__mongoose = cached;
 export async function connectDB(): Promise<typeof mongoose> {
   if (cached.conn) return cached.conn;
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not set. Copy .env.example to .env.local.");
+  if (!uri) throw new Error("MONGODB_URI is not set. Copy .env.example to .env.");
   if (!cached.promise) {
     cached.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
   }

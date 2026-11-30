@@ -53,7 +53,7 @@ One table of limits, `src/lib/ranges.ts`, is used by the forms, the zod validato
 | 12 | Matching by email | Already falls back to SIS User ID (NIM). |
 | 13 | Blank advisor removes advisors in bulk | Works as UC-04 3a specifies, and removal is an explicit "— Remove advisor —" choice in the dialog. |
 | 7, 10 | Curriculum changes aren't logged; SKS ignores PLO coverage | **Not changed.** Logging needs a new audit scope (a database change), and coverage weighting would change the agreed formula. Raise with Dr. Panji. |
-| 11 | Import needs a replica set | The Docker setup starts one; a standalone server falls back and the result screen says so. |
+| 11 | Import needs a replica set | The Docker setup starts one; a standalone server is refused with 503 and a message, so nothing is half-saved. |
 
 ## Tests
 

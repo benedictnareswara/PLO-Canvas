@@ -1,6 +1,6 @@
 # PLO-Canvas: OBE Gradebook & Analytics
 
-A web app for **Outcome-Based Education (OBE)** at Sampoerna University. Lecturers enter grades by hand or import them from a Canvas gradebook CSV. Each assessment is mapped to **Program Learning Outcomes (PLOs)**, and the app shows how well students, classes and cohorts meet each PLO on spider (radar) charts.
+A web app for **Outcome-Based Education (OBE)** at The American University of Indonesia. Lecturers enter grades by hand or import them from a Canvas gradebook CSV. Each assessment is mapped to **Program Learning Outcomes (PLOs)**, and the app shows how well students, classes and cohorts meet each PLO on spider (radar) charts.
 
 It comes with sample data for the **Computer Science 2024 curriculum** (its 10 PLOs and the 51 courses of curriculum Table 7) and 25 made-up students.
 
@@ -184,4 +184,3 @@ The default `MONGODB_URI` is for `npm run dev`. The Docker app ignores it and us
 | [docs/obe-engine.md](docs/obe-engine.md) | The formulas for PLO attainment |
 | [docs/architecture.md](docs/architecture.md) | Tech stack, folder layout, notes and limitations |
 | [CHANGES.md](CHANGES.md) | Changes made for the signed proposal |
-| [docs/ux-overhaul-plan.md](docs/ux-overhaul-plan.md) | The UI redesign plan and its status |
