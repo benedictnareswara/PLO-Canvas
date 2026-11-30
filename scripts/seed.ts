@@ -4,6 +4,8 @@
  *
  *   npm run seed            (drops the database first, then repopulates)
  *   npm run seed -- --large (adds ~750 synthetic students in five cohorts, for performance checks)
+ *   npm run seed -- --curriculum-only (only the faculty, department, CS 2024 curriculum, PLOs and
+ *                                      courses: no accounts, classes or grades; for starting real use)
  *
  * Enrolment follows each course's recommended semester: a cohort has completed every course
  * recommended before its current semester, is taking this semester's courses now (only the first
@@ -248,6 +250,7 @@ const EXTRA_STUDENTS: Profile[] = (
 });
 
 const LARGE = process.argv.includes("--large");
+const CURRICULUM_ONLY = process.argv.includes("--curriculum-only");
 const COHORTS = LARGE ? [2022, 2023, 2024, 2025, 2026] : [2023, 2024, 2025, 2026];
 const LARGE_PER_COHORT = 150;
 
@@ -328,6 +331,17 @@ async function main() {
     CURRICULUM.plos.map((p) => ({ curriculum: curriculum._id, number: p.number, code: `PLO ${p.number}`, shortLabel: p.shortLabel, description: p.description })),
   );
   const ploId = (n: number) => plos[n - 1]._id;
+
+  // Real use: load the curriculum and its courses only, then create accounts with create-admin.
+  if (CURRICULUM_ONLY) {
+    for (const c of COURSES) {
+      await Course.create({ curriculum: curriculum._id, code: c.code, title: c.title, sks: c.sks, semester: c.semester, plos: c.plos.map(ploId) });
+    }
+    console.log(`Seeded: 1 faculty, 1 department, 1 curriculum, ${plos.length} PLOs, ${COURSES.length} courses. No accounts.`);
+    console.log("Next: npm run create-admin -- --email you@example.ac.id --name \"Your Name\"");
+    await mongoose.disconnect();
+    return;
+  }
 
   const passwordHash = await hashPassword(SEED_PASSWORD);
   const dept = department._id;

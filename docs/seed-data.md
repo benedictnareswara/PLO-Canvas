@@ -2,6 +2,8 @@
 
 `npm run seed` runs [`scripts/seed.ts`](../scripts/seed.ts). It **drops the database in `MONGODB_URI` first**, then rebuilds it, so every run gives the same data.
 
+`npm run seed -- --curriculum-only` loads only the faculty, department, curriculum, PLOs and courses below, with no accounts, classes or grades. Use it to start real use, followed by `npm run create-admin` (see the README).
+
 - **1 Faculty** (FET), **1 Department** (Computer Science), **CS Curriculum 2024** (148 SKS, default target 70%)
 - **The 10 PLOs, with the official wording of Table 3** of the curriculum document.
 - **51 courses from curriculum Table 7**, with their real codes, SKS, recommended semesters and PLO mapping (48 required courses and 3 semester-8 electives). They live in [`scripts/data/cs2024.json`](../scripts/data/cs2024.json); check that file against the document when the curriculum changes. The electives are in the catalogue but have no classes.

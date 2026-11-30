@@ -91,6 +91,19 @@ Open **http://localhost:3000** and sign in with one of the [demo logins](#3-demo
 
 **To update** after pulling new code: `git pull`, then `docker compose up -d --build --wait`. Your data stays in the database volume.
 
+### Starting real use (without the demo data)
+
+On a new, empty database, load only the CS 2024 curriculum and its courses, then create the first superadmin account:
+
+```bash
+docker compose exec app npm run seed -- --curriculum-only
+docker compose exec app npm run create-admin -- --email registry@your-university.ac.id --name "Academic Registry"
+```
+
+`create-admin` asks for a password and doesn't show it as you type. The superadmin then adds faculty heads, lecturers, students and classes in the app (see the user guide). If the superadmin forgets their password, run `create-admin` again with the same email: it sets a new password and keeps everything else.
+
+Both seed commands **delete everything** in the database first, so only run them on a new installation.
+
 ### For development
 
 Install the packages, start only the database, and run the app with live reload:
@@ -130,13 +143,14 @@ To try a Canvas import, follow [docs/canvas-import.md](docs/canvas-import.md).
 |---|---|
 | `npm run dev` | Start the app for development at http://localhost:3000 |
 | `npm run seed` | Reset the database and load sample data |
+| `npm run create-admin -- --email … --name "…"` | Create a superadmin, or set a new password for one |
 | `npm test` | Run the tests |
 | `npm run typecheck` | Check TypeScript types |
 | `npm run lint` | Check code style |
 | `npm run build` | Build for production |
 | `npm start` | Run the production build |
 | `npm run check` | Everything a change must pass before merging: types, lint, tests, build and `npm audit` |
-| `npm run smoke` | With the app running and freshly seeded data, sign in as each role and check what each can open |
+| `npm run smoke` | With the app running and freshly seeded data, sign in as each role and check what each can open (see [docs/testing.md](docs/testing.md)) |
 | `docker compose up -d --build --wait` | Build and start the app and database |
 | `npm run db:up` | Start only the database (for `npm run dev`) |
 | `docker compose stop` | Stop everything (keeps your data) |
@@ -183,4 +197,5 @@ The default `MONGODB_URI` is for `npm run dev`. The Docker app ignores it and us
 | [docs/features.md](docs/features.md) | Features by role, keyboard shortcuts, and who can access what |
 | [docs/obe-engine.md](docs/obe-engine.md) | The formulas for PLO attainment |
 | [docs/architecture.md](docs/architecture.md) | Tech stack, folder layout, notes and limitations |
+| [docs/testing.md](docs/testing.md) | How to run the tests, the test plan, manual test results and the defect log |
 | [CHANGES.md](CHANGES.md) | Changes made for the signed proposal |

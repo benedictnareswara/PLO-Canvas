@@ -417,7 +417,7 @@ const GridCell = memo(function GridCell({
         error && "bg-risk-soft text-risk",
         warnText && "bg-warn-soft",
         conflict && !error && "bg-info-soft",
-        active && "outline-2 -outline-offset-2",
+        active && "outline-solid outline-2 -outline-offset-2",
         active && (focused ? "outline-brand" : "outline-border-strong"),
       )}
     >
