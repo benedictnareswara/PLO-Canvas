@@ -10,7 +10,7 @@ How PLO-Canvas is tested, how to run the tests, and the results of the last full
 4. [Role smoke test](#4-role-smoke-test)
 5. [Manual and system test cases](#5-manual-and-system-test-cases)
 6. [Defect log](#6-defect-log)
-7. [Client acceptance](#7-client-acceptance)
+7. [Not yet done](#7-not-yet-done)
 
 ---
 
@@ -46,11 +46,11 @@ Testing follows four levels: development testing (unit and component tests by th
 | Unit and component | Formulas, parsing, validation, access scoping and grid logic are correct | Vitest, 19 files, pure functions without a database | All tests pass; proposal worked example within 0.1 point (O2) | **Run: 239 of 239 pass** |
 | Static checks | No type errors, consistent code style, no known vulnerable packages | `tsc --noEmit`, ESLint, `npm audit` | 0 type errors, 0 lint problems, no high vulnerabilities | **Run: 0 errors, 0 warnings, 0 vulnerabilities** |
 | System (integration) | Pages and APIs respond correctly for each role | `scripts/smoke.ts` against the running app and seed data; the `docker` CI job | Every check returns the expected status code | **Run: 31 of 31 pass** |
-| Release: requirements | Each requirement has a check | Manual cases M-01 to M-16 ([section 5](#5-manual-and-system-test-cases)) | Every case passes | **Run: 14 of 16 pass; M-06 and M-14 waived by the client at handover** |
+| Release: requirements | Each requirement has a check | Manual cases M-01 to M-16 ([section 5](#5-manual-and-system-test-cases)) | Every case passes | **Run: 14 of 16 pass; 2 need the client's side** |
 | Release: performance | NFR-01, NFR-02 | Large demo data (`npm run seed -- --large`, about 775 students) | Grid ≤ 200 ms per interaction; dashboards ≤ 2 s | **Run: pass** (M-02, M-03) |
 | Release: accessibility and phone | NFR-05, NFR-13 | Automated contrast test; keyboard walkthrough; 375 px width | WCAG 2.2 AA contrast; all features usable by keyboard and at 375 px | **Run: pass** after fixing D-16 |
-| User testing | NFR-04, usability of import and PLO views | 3 lecturers and 3 students with task scripts | Import ≤ 10 minutes without help; tasks completed | Not run; waived by the client at handover (Dr. Panji, 30 Nov 2026) |
-| Acceptance (client) | Objective O7 | The client runs the agreed use cases | ≥ 90% of FR-01 to FR-25 accepted | **Accepted** by the client (Dr. Panji, 30 Nov 2026) |
+| User testing | NFR-04, usability of import and PLO views | 3 lecturers and 3 students with task scripts | Import ≤ 10 minutes without help; tasks completed | Not yet run |
+| Acceptance (client) | Objective O7 | The client runs the agreed use cases | ≥ 90% of FR-01 to FR-25 accepted | Not yet run |
 
 ---
 
@@ -130,12 +130,12 @@ Run on 30 November 2026 against a production build (`next build` + `next start`)
 
 | ID | Requirement | Steps | Expected output | Result |
 |---|---|---|---|---|
-| M-01 | O1, NFR-04 | As lecturer1, import `samples/canvas-gradebook-sample.csv` into COMP4334: map each column to PLO 5, set shares to 25%, review, import | Class radar updated; no spreadsheet step | **Pass.** 4 assessments created, 11 grades written, 1 excused cell skipped; the radar showed PLO 5 after closing the wizard. The 5-minute and 10-minute targets are for a new lecturer working alone and were part of user testing, which the client waived ([section 7](#7-client-acceptance)) |
+| M-01 | O1, NFR-04 | As lecturer1, import `samples/canvas-gradebook-sample.csv` into COMP4334: map each column to PLO 5, set shares to 25%, review, import | Class radar updated; no spreadsheet step | **Pass.** 4 assessments created, 11 grades written, 1 excused cell skipped; the radar showed PLO 5 after closing the wizard. The 5-minute and 10-minute targets are for a new lecturer working alone and are part of user testing ([section 7](#7-not-yet-done)) |
 | M-02 | NFR-01 | Seed with `--large`; open a class of 158 students; move between cells and type | Each interaction within 200 ms | **Pass.** Page ready in 0.7 s; cursor moves 11–20 ms; typing and committing a score 53–117 ms |
 | M-03 | NFR-02, O3 | Seed with `--large` (775 students); open the head's pages | Ready within 2 s | **Pass.** Cohort Overview, At-Risk Detection and Course Attainment each loaded in under 0.6 s and settled in about 1.2 s |
 | M-04 | NFR-05 | Open the gradebook, import wizard, student dashboard, head and admin pages at 375 px | Everything usable, no sideways scrolling of the page | **Pass.** No page scrolls sideways; the gradebook becomes the phone grader. The wizard's mapping table scrolls sideways inside its own box |
 | M-05 | NFR-13 | Use the app by keyboard only: sign-in, menus, Ctrl+K search, gradebook, dialogs | Every control reachable, focus visible, dialogs close with Escape | **Pass after fix.** The gradebook's cell cursor had no visible outline (D-16); fixed and re-tested. Everything else passed |
-| M-06 | NFR-10 | Import a real "Export Entire Gradebook" file from one of the client's courses | Columns, max points and students read correctly | **Not run; waived.** The client accepted the system at handover without this case (Dr. Panji, 30 Nov 2026) |
+| M-06 | NFR-10 | Import a real "Export Entire Gradebook" file from one of the client's courses | Columns, max points and students read correctly | **Not run.** Needs a real export from the client's Canvas |
 | M-07 | NFR-03 | Save grades against a standalone MongoDB (no replica set) | Nothing saved; error shown; counts unchanged | **Pass.** API answered 503 "The database must run as a replica set…"; the gradebook showed the message; grade and history counts unchanged |
 | M-08 | NFR-03 | Import the same file twice | Second import updates; no duplicates | **Pass.** Second import: 0 created, 4 updated, 0 grades written; still 4 assessments and 11 grades |
 | M-09 | FR-26, D-04 | As the head, change the PLO weights of a department class; as the lecturer, re-import | Change in history and attainment recalculated; dry run lists changes before they overwrite anything | **Pass.** Title, max points and share were read-only for the head; weights of 0% were refused; the edit appeared in History and the radar gained PLO 10. The lecturer's wizard kept the head's weights and the dry run listed the share changes |
@@ -143,7 +143,7 @@ Run on 30 November 2026 against a production build (`next build` + `next start`)
 | M-11 | FR-22 | As student6, filter the chart: all, Year 1, Year 3, Semester 4 | Values change and match the engine | **Pass.** All PLO values matched an independent SKS-weighted calculation from the database for every filter |
 | M-12 | FR-24 | Print the student, class and cohort reports to PDF on A4 | Readable; charts and tables not cut | **Pass.** 2, 2 and 3 A4 pages; tables break between rows. Small cosmetic point: in the class report the PLO column headings show "1", "6" without "PLO" |
 | M-13 | NFR-06, NFR-11 | As student21, change the ID in `/students/[id]` and report addresses to another student's, and open class and cohort pages | Access refused | **Pass.** Another student's profile shows "Page not found"; their report answers 404; class and cohort pages redirect to the student's home |
-| M-14 | NFR-09 | A native speaker reviews the Bahasa Indonesia interface (SKS, NIM, CPL, UTS, UAS, Dosen Wali) | Terms correct and consistent | **Not run; waived.** The client accepted the system at handover without this case (Dr. Panji, 30 Nov 2026). An automated check found the terms used consistently; two strings mix "CPL" with "PLO n" codes, for a future review |
+| M-14 | NFR-09 | A native speaker reviews the Bahasa Indonesia interface (SKS, NIM, CPL, UTS, UAS, Dosen Wali) | Terms correct and consistent | **Not run.** Needs a native speaker. An automated check found the terms used consistently; two strings mix "CPL" with "PLO n" codes, for the reviewer to decide |
 | M-15 | O4 | From the head dashboard, count the clicks to a printable cohort report | At most 3 clicks | **Pass.** 1 click (Print report), 2 to the print dialog |
 | M-16 | FR-01 | `npm run smoke` after `npm run seed` | All checks pass | **Pass.** 31 of 31 |
 
@@ -174,12 +174,8 @@ D-01 to D-13 come from the earlier test log (see [CHANGES.md](../CHANGES.md)). D
 
 ---
 
-## 7. Client acceptance
+## 7. Not yet done
 
-The client, Dr. Panji, accepted PLO-Canvas at handover on **30 November 2026**. With that acceptance the client waived the activities below. They were **not run**, so they are not counted as passed:
-
-- **User testing** with 3 lecturers and 3 students, including the timed import of M-01 by a new lecturer.
-- **M-06**, an import of a real Canvas export from one of the client's courses.
-- **M-14**, a native-speaker review of the Bahasa Indonesia interface.
-
-They remain useful checks if the study program wants them later, for example before the first term of real use.
+- **User testing** (3 lecturers, 3 students) and the timed import of M-01 by a new lecturer.
+- **Client acceptance** at the final presentation.
+- **M-06**, a real Canvas export from the client, and **M-14**, a native-speaker review of the Indonesian text.
