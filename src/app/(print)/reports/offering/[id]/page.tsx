@@ -39,8 +39,10 @@ export default async function OfferingReport({ params }: Props) {
     ),
   );
   const evidenced = plos.filter((p) => stats.has(p.number));
-  // Same rule as the class page: the course's own PLOs, and a radar only with 3 or more axes.
-  const radarPlos = plos.filter((p) => detail.coursePloNumbers.includes(p.number) || stats.has(p.number));
+  // Same rule as the class page: the course's own PLOs, or all of the curriculum's when the course
+  // has fewer than 3 (a radar needs at least 3 axes).
+  const ownPlos = plos.filter((p) => detail.coursePloNumbers.includes(p.number) || stats.has(p.number));
+  const radarPlos = ownPlos.length >= 3 ? ownPlos : plos;
   const mean = Object.fromEntries(plos.map((p) => [p.number, stats.get(p.number)?.mean ?? null]));
   const ploCode = new Map(plos.map((p) => [p.id, p.code]));
 
