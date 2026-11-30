@@ -278,8 +278,10 @@ dialog::backdrop {
 
 dialog.ui-dialog {
   opacity: 1;
-  translate: 0 0;
-  scale: 1;
+  /* "none", not "0 0" / "1": any non-none translate or scale makes the dialog the containing block
+     of position: fixed children, which pushed dropdown panels (the import PLO picker) out of view. */
+  translate: none;
+  scale: none;
   transition:
     opacity var(--dur-3) var(--ease-out),
     translate var(--dur-3) var(--ease-out),

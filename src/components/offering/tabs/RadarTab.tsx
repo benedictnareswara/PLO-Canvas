@@ -31,9 +31,11 @@ export function RadarTab({ detail, canEdit }: { detail: OfferingDetail; canEdit:
   const riskyPlos = evidenced.filter((p) => isAtRisk(stats.get(p.number)!.mean, threshold));
   const studentsAtRisk = students.filter((s) => Object.values(attainment[s.id] ?? {}).some((v) => isAtRisk(v, threshold)));
   const unmeasured = detail.coursePloNumbers.filter((n) => !stats.has(n));
-  // The class chart shows the course's own PLOs (plus any others it has evidence for), not all of
-  // the curriculum's. A radar needs at least 3 axes; with fewer, the table below says it all.
-  const radarPlos = plos.filter((p) => detail.coursePloNumbers.includes(p.number) || stats.has(p.number));
+  // The class chart shows the course's own PLOs (plus any others it has evidence for). A radar
+  // needs at least 3 axes, and most courses map to only 1 or 2 PLOs, so then it falls back to all
+  // of the curriculum's PLOs; the ones without evidence sit at the centre and are listed as such.
+  const ownPlos = plos.filter((p) => detail.coursePloNumbers.includes(p.number) || stats.has(p.number));
+  const radarPlos = ownPlos.length >= 3 ? ownPlos : plos;
   const showRadar = radarPlos.length >= 3;
 
   if (!detail.assessments.length) {
