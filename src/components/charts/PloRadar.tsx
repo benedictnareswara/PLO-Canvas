@@ -145,7 +145,7 @@ export function PloRadar({
             <PolarRadiusAxis
               domain={[0, 100]}
               tickCount={6}
-              angle={72}
+              angle={90}
               tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
               axisLine={false}
               tickFormatter={(v: number) => `${v}%`}
