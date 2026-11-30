@@ -16,9 +16,12 @@ export const PATCH = apiHandler<Ctx>(async (req, { params }) => {
   if (resource === "users" && id === user.id && Array.isArray(data.roles) && !data.roles.includes("superadmin")) {
     throw new HttpError(400, "You cannot remove your own superadmin role");
   }
-  const res = await config.model.updateOne({ _id: id }, data, { runValidators: true });
-  if (!res.matchedCount) throw new HttpError(404, "Not found");
-  await config.afterWrite?.(id);
+  // The change and the recalculation it triggers are saved together, or not at all.
+  await runInTransaction(async (session) => {
+    const res = await config.model.updateOne({ _id: id }, data, { runValidators: true, session });
+    if (!res.matchedCount) throw new HttpError(404, "Not found");
+    await config.afterWrite?.(id, session);
+  });
   return NextResponse.json({ ok: true });
 });
 

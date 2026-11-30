@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiHandler, HttpError, requireApiUser } from "@/lib/auth/rbac";
 import { bulkAdvisorSchema } from "@/lib/validators";
+import { runInTransaction } from "@/lib/transaction";
 import { User } from "@/models";
 
 /** Bulk-assign (or clear) the Academic Advisor (Dosen Wali) of several students. */
@@ -13,9 +14,14 @@ export const POST = apiHandler(async (req) => {
       throw new HttpError(400, "Advisor must be a lecturer");
     }
   }
-  const res = await User.updateMany(
-    { _id: { $in: students }, roles: "student" },
-    advisor ? { advisor } : { $unset: { advisor: 1 } },
-  );
-  return NextResponse.json({ ok: true, updated: res.modifiedCount });
+  // All selected students change together, or none do.
+  const { result: updated } = await runInTransaction(async (session) => {
+    const res = await User.updateMany(
+      { _id: { $in: students }, roles: "student" },
+      advisor ? { advisor } : { $unset: { advisor: 1 } },
+      { session },
+    );
+    return res.modifiedCount;
+  });
+  return NextResponse.json({ ok: true, updated });
 });

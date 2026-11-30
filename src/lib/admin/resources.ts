@@ -47,7 +47,8 @@ export interface ResourceConfig {
   dependents?: (id: string) => Promise<Dependent[]>;
   /** Runs in the delete's transaction, before the record itself is removed. */
   beforeDelete?: (id: string, ctx: { session: ClientSession; actor: { id: string; name: string } }) => Promise<void>;
-  afterWrite?: (id: string) => Promise<void>;
+  /** Runs in the create's or update's transaction, after the record is written. */
+  afterWrite?: (id: string, session: ClientSession) => Promise<void>;
 }
 
 export interface Dependent {
@@ -67,15 +68,15 @@ export async function assertDeletable(config: ResourceConfig, id: string) {
   if (blocker) throw new HttpError(409, blocker.message ?? "This record is still in use");
 }
 
-async function recomputeCourseOfferings(courseId: string) {
-  const offerings = await CourseOffering.find({ course: courseId }).select("_id").lean();
-  for (const o of offerings) await recomputeOffering(o._id);
+async function recomputeCourseOfferings(courseId: string, session: ClientSession) {
+  const offerings = await CourseOffering.find({ course: courseId }, null, { session }).select("_id").lean();
+  for (const o of offerings) await recomputeOffering(o._id, session);
 }
 
 /** Attainment rows store the PLO number, so renumbering a PLO must rebuild every class that uses it. */
-async function recomputePloOfferings(ploId: string) {
-  const offerings = await Assessment.find({ "ploWeights.plo": ploId }).distinct("offering");
-  for (const o of offerings) await recomputeOffering(o);
+async function recomputePloOfferings(ploId: string, session: ClientSession) {
+  const offerings = await Assessment.find({ "ploWeights.plo": ploId }, null, { session }).distinct("offering");
+  for (const o of offerings) await recomputeOffering(o, session);
 }
 
 const isStaff = (roles: string[]) => roles.some((r) => r === "lecturer" || r === "faculty_head");
@@ -195,7 +196,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
         session,
       );
     },
-    afterWrite: (id) => recomputeOffering(id).then(() => undefined),
+    afterWrite: (id, session) => recomputeOffering(id, session).then(() => undefined),
   },
   users: {
     model: User,
@@ -221,14 +222,14 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     beforeDelete: async (id, { session }) => {
       await User.updateMany({ advisor: id }, { $unset: { advisor: 1 } }, { session });
     },
-    afterWrite: async (id) => {
+    afterWrite: async (id, session) => {
       // Cohort year drives semester numbering, so refresh the student's attainment rows.
-      const offerings = await Enrollment.find({ student: id }).distinct("offering");
-      for (const o of offerings) await recomputeOffering(o);
+      const offerings = await Enrollment.find({ student: id }, null, { session }).distinct("offering");
+      for (const o of offerings) await recomputeOffering(o, session);
       // Clear advisor links that point at a user who is no longer a lecturer.
-      const user = await User.findById(id).select("roles").lean();
+      const user = await User.findById(id, null, { session }).select("roles").lean();
       if (user && !isStaff(user.roles)) {
-        await User.updateMany({ advisor: id }, { $unset: { advisor: 1 } });
+        await User.updateMany({ advisor: id }, { $unset: { advisor: 1 } }, { session });
       }
     },
   },
