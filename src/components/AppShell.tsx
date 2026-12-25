@@ -65,7 +65,7 @@ function initials(name: string) {
  * then the logo banner with the main links. On phones: a small header with a slide-in menu drawer.
  * Each page only passes its content as `children` and this frame wraps it.
  */
-export function AppShell({ user, sections, children }: { user: ShellUser; sections: NavSection[]; children: ReactNode }) {
+export function AppShell({ user, sections, demo = false, children }: { user: ShellUser; sections: NavSection[]; demo?: boolean; children: ReactNode }) {
   const t = useTranslations("shell");
   const tc = useTranslations("common");
   const pathname = usePathname();
@@ -141,7 +141,7 @@ export function AppShell({ user, sections, children }: { user: ShellUser; sectio
 
       {/* Desktop header: a blue utility strip over a thick white banner with the logo and the main navigation. */}
       <header className="hidden lg:block">
-        <div className="bg-linear-to-r from-header to-[color-mix(in_oklab,var(--header),var(--brand-panel)_60%)] text-header-fg">
+        <div className="bg-header text-header-fg">
           <div className="mx-auto flex h-11 max-w-[85rem] items-center justify-end gap-3 px-10">
             <button
               type="button"
@@ -155,7 +155,7 @@ export function AppShell({ user, sections, children }: { user: ShellUser; sectio
             <UserMenu variant="strip" user={user} onPreferences={openPrefs} onSignOut={logout} signingOut={signingOut} />
           </div>
         </div>
-        <div className="border-b-[3px] border-accent bg-linear-to-b from-surface to-surface-2 shadow-e1">
+        <div className="border-b-[3px] border-accent bg-surface shadow-e1">
           <div className="mx-auto flex h-24 max-w-[85rem] items-stretch gap-8 px-10">
             <Link href={sections[0]?.items[0]?.href ?? "/"} className="flex shrink-0 items-center gap-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand" aria-label={tc("appName")}>
               <BrandLogo className="h-[4.5rem]" />
@@ -202,6 +202,10 @@ export function AppShell({ user, sections, children }: { user: ShellUser; sectio
           <SideNav user={user} sections={sections} pathname={pathname} onPreferences={openPrefs} onSearch={openPalette} onSignOut={logout} signingOut={signingOut} />
         </div>
       </dialog>
+
+      {demo && (
+        <p className="border-b border-warn/30 bg-warn-soft px-4 py-2 text-center text-xs text-warn sm:px-6">{t("demoBanner")}</p>
+      )}
 
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-9">
         <div className="mx-auto max-w-7xl">{children}</div>

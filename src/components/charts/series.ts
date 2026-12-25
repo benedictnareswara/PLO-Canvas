@@ -1,5 +1,5 @@
 /**
- * Radar series styles. Each series differs by colour (Okabe-Ito derived, tuned per theme in
+ * Radar series styles. Each series differs by colour (tuned per theme in
  * globals.css), by line dash and by marker shape, so series stay distinguishable without colour
  * (WCAG 1.4.1) and in greyscale print. A radar overlay is capped at four series.
  */
@@ -12,5 +12,4 @@ export const SERIES = [
 
 export type MarkerShape = (typeof SERIES)[number]["marker"];
 
-export const SERIES_COLORS = SERIES.map((s) => s.color);
 export const TARGET_COLOR = "var(--chart-target)";

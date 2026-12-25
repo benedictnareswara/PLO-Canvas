@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  attainmentText,
   assessedShare,
   cohortAggregate,
   courseGrade,
@@ -237,5 +238,14 @@ describe("assessedShare (grade so far)", () => {
   });
   it("is 0 for a course without assessments", () => {
     expect(assessedShare([], {})).toBe(0);
+  });
+});
+
+describe("attainmentText", () => {
+  it("never rounds a value just below the target up onto it", () => {
+    expect(attainmentText(69.97, 70)).toBe("69.9");
+    expect(attainmentText(69.94, 70)).toBe("69.9");
+    expect(attainmentText(70, 70)).toBe("70.0");
+    expect(attainmentText(69.97)).toBe("70.0");
   });
 });

@@ -40,14 +40,8 @@
   --header: light-dark(#004d91, #0b1b3f);
   --header-fg: #ffffff;
   --accent: light-dark(#02a4cd, #45cfee);
-  /* Slight navy gradient for buttons and table headers; text on it must stay readable (tested). */
-  --brand-grad-from: light-dark(#2a2d7e, #b3b9ff);
-  --brand-grad-to: light-dark(#3f4bb3, #8f98f4);
-  /* AUI crimson, used sparingly for labels and one accent tile. */
+  /* AUI crimson, used sparingly for labels. */
   --highlight: light-dark(#b41c42, #ff8aa5);
-  /* Login page background (soft periwinkle, as in the landing reference). */
-  --landing-from: light-dark(#e6e9fc, #151a3d);
-  --landing-to: light-dark(#c3c8ee, #0c0f20);
   /* Course-card banner colours (white text sits on them), all from the AUI palette. */
   --banner-1: #2a2d7e;
   --banner-2: #004d91;
@@ -146,31 +140,6 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
-}
-
-/* Gentle motion for the landing page; both are switched off by `motion-safe:` for reduced-motion users. */
-@theme {
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-fade-up: fade-up 0.6s var(--ease-out) both;
-}
-@keyframes float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    translate: 0 14px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
 }
 
 /* Height of the sticky app header: the phone header bar, none on desktop (sidebar layout). */

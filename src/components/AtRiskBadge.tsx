@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import { isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, isAtRisk } from "@/lib/obe/engine";
 import { Badge } from "@/components/ui";
 
-export function formatPct(v: number | null | undefined, digits = 1): string {
-  return v === null || v === undefined || !Number.isFinite(v) ? "—" : `${v.toFixed(digits)}%`;
+/** "72.5%", or a dash without a value. Pass the target the value is judged against (see attainmentText). */
+export function formatPct(v: number | null | undefined, target?: number): string {
+  return v === null || v === undefined || !Number.isFinite(v) ? "—" : `${attainmentText(v, target)}%`;
 }
 
 /** Value with a status badge: red "At-Risk" below the threshold, green "Met" otherwise. */
@@ -22,7 +23,7 @@ export function AtRiskBadge({
   const risk = isAtRisk(value, threshold);
   return (
     <span className="inline-flex items-center justify-end gap-2 tabular">
-      <span className={risk ? "font-semibold text-risk" : undefined}>{formatPct(value)}</span>
+      <span className={risk ? "font-semibold text-risk" : undefined}>{formatPct(value, threshold)}</span>
       {risk ? (
         <Badge tone="risk">
           <AlertTriangle className="size-3" aria-hidden />
@@ -54,7 +55,7 @@ export function PloCell({ value, threshold }: { value: number | null; threshold:
       }
     >
       {risk && <AlertTriangle className="size-3" aria-label={t("atRisk")} />}
-      {value.toFixed(1)}
+      {attainmentText(value, threshold)}
     </span>
   );
 }

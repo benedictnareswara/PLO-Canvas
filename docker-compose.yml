@@ -32,6 +32,7 @@ services:
       # From the .env file next to this one (README step 2). Not "required" here, so that
       # `docker compose up mongo` for development works without it; the app checks it on start.
       JWT_SECRET: ${JWT_SECRET:-}
+      DEMO_MODE: ${DEMO_MODE:-}
       APP_URL: ${APP_URL:-http://localhost:3000}
     depends_on:
       mongo:

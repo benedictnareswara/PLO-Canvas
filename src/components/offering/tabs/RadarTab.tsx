@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Radar } from "lucide-react";
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState, SummaryStrip, Table, Td, Th, cn } from "@/components/ui";
 import { AtRiskBadge, PloCell, formatPct } from "@/components/AtRiskBadge";
-import { PloRadar } from "@/components/charts/PloRadarLazy";
+import { PloRadar } from "@/components/charts/PloRadar";
+import { PloLanes } from "@/components/charts/PloLanes";
 import { cohortAggregate, isAtRisk } from "@/lib/obe/engine";
 import type { OfferingDetail } from "@/lib/obe/queries";
 
@@ -33,7 +34,7 @@ export function RadarTab({ detail, canEdit }: { detail: OfferingDetail; canEdit:
   const unmeasured = detail.coursePloNumbers.filter((n) => !stats.has(n));
   // The class chart shows the course's own PLOs (plus any others it has evidence for). A radar
   // needs at least 3 axes, and most courses map to only 1 or 2 PLOs, so then it falls back to all
-  // of the curriculum's PLOs; the ones without evidence sit at the centre and are listed as such.
+  // of the curriculum's PLOs; the ones without evidence are greyed out and listed as such.
   const ownPlos = plos.filter((p) => detail.coursePloNumbers.includes(p.number) || stats.has(p.number));
   const radarPlos = ownPlos.length >= 3 ? ownPlos : plos;
   const showRadar = radarPlos.length >= 3;
@@ -84,7 +85,16 @@ export function RadarTab({ detail, canEdit }: { detail: OfferingDetail; canEdit:
           </Card>
         )}
         <Card>
-          <CardHeader title={t("distributionTitle")} description={t("distributionDescription")} />
+          <CardHeader title={t("distributionTitle")} description={t("distributionDescription", { target: threshold })} />
+          <CardBody>
+            <PloLanes
+              plos={evidenced}
+              threshold={threshold}
+              label={t("distributionTitle")}
+              empty=""
+              points={(plo) => students.flatMap((s) => (attainment[s.id]?.[plo] == null ? [] : [{ key: s.id, label: s.name, value: attainment[s.id][plo]! }]))}
+            />
+          </CardBody>
           <Table label={t("distributionTitle")}>
             <thead>
               <tr>

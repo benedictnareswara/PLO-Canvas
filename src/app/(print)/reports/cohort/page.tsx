@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requirePageUser } from "@/lib/auth/rbac";
 import { getStudentsWithRows } from "@/lib/obe/queries";
 import { atRiskPlos, summarizeCohorts, unpackSums } from "@/lib/obe/aggregate";
-import { isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, isAtRisk } from "@/lib/obe/engine";
 import { PERIOD_FILTERS, type PeriodFilter } from "@/lib/obe/semesters";
 import { formatPct } from "@/components/AtRiskBadge";
 import { SERIES } from "@/components/charts/series";
@@ -76,7 +76,7 @@ export default async function CohortReport({ searchParams }: { searchParams: Pro
                 const v = c.mean[p.number];
                 return (
                   <td key={c.year} className="text-right tabular">
-                    {v === null ? "—" : isAtRisk(v, threshold) ? <strong>{formatPct(v)}*</strong> : formatPct(v)}
+                    {v === null ? "—" : isAtRisk(v, threshold) ? <strong>{formatPct(v, threshold)}*</strong> : formatPct(v)}
                     {c.aggregate[p.number] && <span className="text-[0.625rem] text-muted"> n={c.aggregate[p.number]!.n}</span>}
                   </td>
                 );
@@ -107,7 +107,7 @@ export default async function CohortReport({ searchParams }: { searchParams: Pro
                   <div className="text-[0.625rem] text-muted">NIM {s.studentId ?? "—"}</div>
                 </td>
                 <td className="tabular">{s.cohortYear}</td>
-                <td>{atRiskPlos(s.values, threshold).map((n) => `PLO ${n} (${s.values[n]!.toFixed(1)})`).join(", ")}</td>
+                <td>{atRiskPlos(s.values, threshold).map((n) => `PLO ${n} (${attainmentText(s.values[n]!, threshold)})`).join(", ")}</td>
               </tr>
             ))}
           </ReportTable>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { connectDB } from "@/lib/db";
+import { isDemo, isReadOnlyMethod } from "@/lib/demo";
 import { SESSION_COOKIE, homeForRoles, verifySession } from "./session";
 import { Course, CourseOffering, Curriculum, User, type Role } from "@/models";
 
@@ -64,12 +65,19 @@ export async function requireApiUser(...roles: Role[]): Promise<CurrentUser> {
   return user;
 }
 
+export const DEMO_READ_ONLY = "This demo is read-only, so nothing was saved";
+
 type Handler<C> = (req: Request, ctx: C) => Promise<Response>;
 
-/** Wraps a route handler with uniform error → JSON mapping. */
-export function apiHandler<C>(fn: Handler<C>): Handler<C> {
+/**
+ * Wraps a route handler with uniform error → JSON mapping. In demo mode it also refuses every
+ * request that could change data. That is the default for all routes, so a new one can't forget it;
+ * `allowInDemo` is for routes that write nothing, or that check `isDemo()` themselves.
+ */
+export function apiHandler<C>(fn: Handler<C>, { allowInDemo = false }: { allowInDemo?: boolean } = {}): Handler<C> {
   return async (req, ctx) => {
     try {
+      if (isDemo() && !allowInDemo && !isReadOnlyMethod(req.method)) throw new HttpError(403, DEMO_READ_ONLY);
       await connectDB();
       return await fn(req, ctx);
     } catch (err) {

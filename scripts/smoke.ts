@@ -77,6 +77,13 @@ async function main() {
   await expect("", "anonymous", "/api/admin/users", 401);
   await expect("", "anonymous", "/student", 307);
 
+  // Passwordless demo sign-in must not exist on a normal installation.
+  if (process.env.DEMO_MODE !== "1") {
+    const res = await fetch(`${BASE}/api/auth/demo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ role: "superadmin" }) });
+    if (res.status !== 404) failures++;
+    console.log(`${res.status === 404 ? "ok  " : "FAIL"} anonymous  POST /api/auth/demo → ${res.status}`);
+  }
+
   console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
   process.exit(failures ? 1 : 0);
 }

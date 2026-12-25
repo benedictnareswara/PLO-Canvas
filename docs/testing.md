@@ -179,3 +179,17 @@ D-01 to D-13 come from the earlier test log (see [CHANGES.md](../CHANGES.md)). D
 - **User testing** (3 lecturers, 3 students) and the timed import of M-01 by a new lecturer.
 - **Client acceptance** at the final presentation.
 - **M-06**, a real Canvas export from the client, and **M-14**, a native-speaker review of the Indonesian text.
+
+---
+
+## 8. Added after the 30 November run
+
+The results above are the record of that run and are left as they were. Later changes added these tests; run `npm test` for the current totals.
+
+| File | What it checks |
+|---|---|
+| `evidence.test.ts` | The parts of a PLO value add up to it and to the gap from the target; the score needed on remaining work is exact. Both are compared with the engine on 200 random transcripts |
+| `polar.test.ts` | The spider chart leaves a gap where there is no evidence instead of drawing 0%; dots in a lane don't hide each other |
+| `demo.test.ts` | Demo mode is off by default, and only the listed API routes may accept a write request in it |
+
+The smoke test also checks that passwordless demo sign-in answers 404 on a normal installation. Recharts was replaced by the app's own SVG charts, so the chart parts of M-02 to M-04, M-11 and M-12 should be repeated before the next hand-over.

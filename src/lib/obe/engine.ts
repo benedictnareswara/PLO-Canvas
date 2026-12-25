@@ -256,6 +256,15 @@ export function isAtRisk(value: number | null | undefined, threshold = DEFAULT_T
   return value !== null && value !== undefined && Number.isFinite(value) && value < threshold;
 }
 
+/**
+ * A percentage as text with one decimal. Given a target, a value just below it never rounds up
+ * onto it: 69.97 reads "69.9", because "70.0, at risk" would contradict itself.
+ */
+export function attainmentText(value: number, target?: number): string {
+  const text = value.toFixed(1);
+  return target !== undefined && value < target && Number(text) >= target ? (Math.floor(value * 10) / 10).toFixed(1) : text;
+}
+
 export function round1(v: number | null | undefined): number | null {
   if (v === null || v === undefined || !Number.isFinite(v)) return null;
   return Math.round(v * 10) / 10;

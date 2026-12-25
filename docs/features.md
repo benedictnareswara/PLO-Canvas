@@ -21,6 +21,12 @@ A spreadsheet grid on desktop and tablets, a one-assessment-at-a-time grader on 
 
 Ctrl/⌘+K opens the command palette: pages, recent items, and students and classes you're allowed to open. Theme (System / Light / Dark) and language (English / Bahasa Indonesia) live under the account menu → Preferences; the language is saved to your account and also offered on the sign-in page.
 
+## Where a number comes from, and what is still needed
+
+On a student's page, **Where this number comes from** under each PLO (or a click on its axis in the spider chart) lists the courses behind the value and the points each one adds to or takes from the target; a course opens to its assessments. While work is still to come, a slider shows what an average on it would lead to, starting at the score that reaches the target. Students, their advisor and the faculty head see the same thing.
+
+On **At-Risk Detection** and **My Advisees**, the **This term** column says the same for a whole list: the average a student needs to clear every at-risk PLO, how many of them are still reachable, or that they are out of reach or have nothing left to assess. It follows the what-if threshold and is shown for the cumulative view only. The formulas are in [obe-engine.md](obe-engine.md).
+
 ## Audit trail
 
 Every grade, assessment and target change, and every Canvas import, is recorded with old → new values, who and when, in the same database transaction as the change. Each class has a read-only **History** tab; Heads and Admins can read it but nobody can edit or revert it.

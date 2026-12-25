@@ -1,4 +1,4 @@
-import { isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, isAtRisk } from "@/lib/obe/engine";
 import { cn } from "@/components/ui";
 
 /**
@@ -17,12 +17,12 @@ export function MiniPloBars({
   noData: string;
 }) {
   if (!values.length) return null;
-  const description = values.map((v) => `${v.code} ${v.value === null ? noData : `${v.value.toFixed(1)}%`}`).join(", ");
+  const description = values.map((v) => `${v.code} ${v.value === null ? noData : `${attainmentText(v.value, threshold)}%`}`).join(", ");
   return (
     <div role="img" aria-label={`${label}: ${description}`} className="relative flex h-12 items-end gap-1.5">
       <span aria-hidden className="absolute inset-x-0 z-10 border-t border-dashed border-foreground/50" style={{ bottom: `${threshold}%` }} />
       {values.map((v) => (
-        <span key={v.code} aria-hidden className="flex h-full w-5 flex-col items-center justify-end" title={`${v.code}: ${v.value === null ? noData : `${v.value.toFixed(1)}%`}`}>
+        <span key={v.code} aria-hidden className="flex h-full w-5 flex-col items-center justify-end" title={`${v.code}: ${v.value === null ? noData : `${attainmentText(v.value, threshold)}%`}`}>
           <span
             className={cn(
               "w-full rounded-t-[3px]",

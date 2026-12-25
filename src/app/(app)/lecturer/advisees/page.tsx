@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdviseesPage() {
   const user = await requirePageUser("lecturer", "faculty_head");
   const t = await getTranslations("advisees");
-  const data = await getStudentsWithRows({ advisor: user.id });
+  const data = await getStudentsWithRows({ advisor: user.id, withOutlooks: true });
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />

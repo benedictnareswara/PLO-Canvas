@@ -13,8 +13,9 @@ import {
   Types,
 } from "@/models";
 import { DEFAULT_THRESHOLD, assessedShare, isFullyAssessed, courseGrade, cumulativePloAttainment, letterGrade, resolveGradeScale, scorePercentage, type LetterScale } from "./engine";
-import { NEWEST_PERIOD_FIRST, newestPeriodFirst, offeringPeriodLabel, semesterForStudent } from "./semesters";
-import type { AttainmentRow, AttainmentSum, PackedSums, PloInfo, PloValues, StudentSummary } from "./types";
+import { NEWEST_PERIOD_FIRST, newestPeriodFirst, offeringPeriodLabel, periodIndex, semesterForStudent } from "./semesters";
+import { isUpcoming, ploOutlook, type EvidenceCourse } from "./evidence";
+import type { AttainmentRow, AttainmentSum, OutlookEntry, PackedSums, PloInfo, PloValues, StudentSummary } from "./types";
 import { packSums } from "./aggregate";
 
 const oid = (id: string) => new Types.ObjectId(id);
@@ -101,6 +102,103 @@ function toStudentSummary(u: {
   };
 }
 
+/** Six decimals: far below display precision, and half the JSON of a full double. */
+const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
+
+/* ------------------------------ Remaining work ----------------------------- */
+
+/**
+ * Ids of the assessments still to come in the given classes (see isUpcoming). A class is running
+ * when its term is the newest one with any results, or later. That is read from the data, so it
+ * needs no calendar and no "current term" setting.
+ */
+async function findUpcoming(offerings: { _id: Types.ObjectId; academicYear: number; term: string }[]): Promise<Set<string>> {
+  const newest = await CourseAttainment.findOne().sort(NEWEST_PERIOD_FIRST).select("academicYear term").lean();
+  const now = newest ? periodIndex(newest.academicYear, newest.term) : 0;
+  const running = offerings.filter((o) => periodIndex(o.academicYear, o.term) >= now).map((o) => o._id);
+  if (!running.length) return new Set();
+  const [assessments, graded, enrolled] = await Promise.all([
+    Assessment.find({ offering: { $in: running } }).select("offering").lean(),
+    Grade.aggregate<{ _id: Types.ObjectId; n: number }>([{ $match: { offering: { $in: running } } }, { $group: { _id: "$assessment", n: { $sum: 1 } } }]),
+    Enrollment.aggregate<{ _id: Types.ObjectId; n: number }>([{ $match: { offering: { $in: running } } }, { $group: { _id: "$offering", n: { $sum: 1 } } }]),
+  ]);
+  const nGraded = new Map(graded.map((g) => [String(g._id), g.n]));
+  const nEnrolled = new Map(enrolled.map((e) => [String(e._id), e.n]));
+  return new Set(
+    assessments.filter((a) => isUpcoming(true, nGraded.get(String(a._id)) ?? 0, nEnrolled.get(String(a.offering)) ?? 0)).map((a) => String(a._id)),
+  );
+}
+
+/**
+ * Outlook line (see evidence.ts) of every student and PLO with work still to come. Finished
+ * classes enter as one total per student and PLO; only classes with work left are read in detail.
+ */
+export async function getOutlooks(studentIds: Types.ObjectId[]): Promise<Record<string, OutlookEntry[]>> {
+  const enrollments = await Enrollment.find({ student: { $in: studentIds } }).select("student offering").lean();
+  const offerings = await CourseOffering.find({ _id: { $in: [...new Set(enrollments.map((e) => String(e.offering)))] } })
+    .select("course academicYear term")
+    .lean();
+  const upcoming = await findUpcoming(offerings);
+  if (!upcoming.size) return {};
+  const openIds = (await Assessment.find({ _id: { $in: [...upcoming] } }).distinct("offering")) as Types.ObjectId[];
+  const open = new Set(openIds.map(String));
+
+  const [assessments, grades, courses, finished] = await Promise.all([
+    Assessment.find({ offering: { $in: openIds } }).select("offering title maxPoints gradeWeight ploWeights").lean(),
+    Grade.find({ offering: { $in: openIds }, student: { $in: studentIds } }).select("student assessment score").lean(),
+    Course.find({ _id: { $in: offerings.filter((o) => open.has(String(o._id))).map((o) => o.course) } }).select("sks").lean(),
+    CourseAttainment.aggregate<{ _id: { s: Types.ObjectId; p: number }; sum: number; sks: number }>([
+      { $match: { student: { $in: studentIds }, offering: { $nin: openIds }, sks: { $gt: 0 } } },
+      { $group: { _id: { s: "$student", p: "$ploNumber" }, sum: { $sum: { $multiply: ["$value", "$sks"] } }, sks: { $sum: "$sks" } } },
+    ]),
+  ]);
+  const plos = await Plo.find({ _id: { $in: [...new Set(assessments.flatMap((a) => a.ploWeights.map((w) => String(w.plo))))] } }).select("number").lean();
+  const ploNumber = new Map(plos.map((p) => [String(p._id), p.number]));
+  const sksOf = new Map(courses.map((c) => [String(c._id), c.sks]));
+  const courseOf = new Map(offerings.map((o) => [String(o._id), String(o.course)]));
+  const scoreOf = new Map(grades.map((g) => [`${g.student}:${g.assessment}`, g.score]));
+  const before = new Map(finished.map((f) => [`${f._id.s}:${f._id.p}`, { sum: f.sum, sks: f.sks }]));
+  const byOffering = new Map<string, typeof assessments>();
+  for (const a of assessments) byOffering.set(String(a.offering), [...(byOffering.get(String(a.offering)) ?? []), a]);
+
+  const coursesByStudent = new Map<string, EvidenceCourse[]>();
+  for (const e of enrollments) {
+    const offering = String(e.offering);
+    const student = String(e.student);
+    if (!open.has(offering)) continue;
+    const list = coursesByStudent.get(student) ?? [];
+    list.push({
+      offeringId: offering,
+      code: "",
+      title: "",
+      sks: sksOf.get(courseOf.get(offering)!) ?? 0,
+      semester: 0,
+      period: "",
+      assessments: (byOffering.get(offering) ?? []).map((a) => ({
+        id: String(a._id),
+        title: a.title,
+        maxPoints: a.maxPoints,
+        score: scoreOf.get(`${student}:${a._id}`) ?? null,
+        gradeWeight: a.gradeWeight ?? 0,
+        upcoming: upcoming.has(String(a._id)),
+        plos: a.ploWeights.map((w) => ({ number: ploNumber.get(String(w.plo)) ?? 0, weight: w.weight })),
+      })),
+    });
+    coursesByStudent.set(student, list);
+  }
+
+  const out: Record<string, OutlookEntry[]> = {};
+  for (const [student, own] of coursesByStudent) {
+    const numbers = new Set(own.flatMap((c) => c.assessments.flatMap((a) => a.plos.map((p) => p.number))));
+    const entries = [...numbers].flatMap((plo): OutlookEntry[] => {
+      const o = ploOutlook(own, plo, before.get(`${student}:${plo}`));
+      return o ? [[plo, round6(o.base), round6(o.slope)]] : [];
+    });
+    if (entries.length) out[student] = entries;
+  }
+  return out;
+}
+
 /* ----------------------------- Student profile ---------------------------- */
 
 export interface StudentCourseView {
@@ -122,6 +220,8 @@ export interface StudentCourseView {
     score: number | null;
     pct: number | null;
     gradeWeight: number;
+    /** Still to be graded for (most of) the class; a blank that isn't upcoming is missing work. */
+    upcoming: boolean;
     plos: { number: number; weight: number }[];
   }[];
   plo: PloValues;
@@ -134,6 +234,8 @@ export interface StudentProfileData {
   threshold: number;
   rows: AttainmentRow[];
   courses: StudentCourseView[];
+  /** Curriculum courses the student hasn't taken yet, by planned semester. */
+  notTaken: { code: string; semester: number; plos: number[] }[];
 }
 
 /** Cached per request: generateMetadata and the page share one load. */
@@ -158,10 +260,12 @@ export const getStudentProfile = cache(async (studentId: string): Promise<Studen
       (c) => [String(c._id), resolveGradeScale(c.gradeScale)],
     ),
   );
-  const [assessments, grades, rows] = await Promise.all([
+  const [assessments, grades, rows, upcoming, catalogue] = await Promise.all([
     Assessment.find({ offering: { $in: offerings.map((o) => o._id) } }).sort({ createdAt: 1 }).lean(),
     Grade.find({ student: student._id }).lean(),
     getAttainmentRows([student._id]),
+    findUpcoming(offerings),
+    curriculum ? Course.find({ curriculum: curriculum._id, _id: { $nin: [...courseById.keys()] } }).select("code semester plos").sort({ semester: 1, code: 1 }).lean() : [],
   ]);
   const scoreOf = new Map(grades.map((g) => [String(g.assessment), g.score]));
 
@@ -199,6 +303,7 @@ export const getStudentProfile = cache(async (studentId: string): Promise<Studen
           score: score ?? null,
           pct: score === undefined ? null : scorePercentage(score, a.maxPoints),
           gradeWeight: a.gradeWeight ?? 0,
+          upcoming: upcoming.has(String(a._id)),
           plos: a.ploWeights
             .map((w) => ({ number: ploNumberById.get(String(w.plo)) ?? 0, weight: w.weight }))
             .sort((x, y) => x.number - y.number),
@@ -216,6 +321,7 @@ export const getStudentProfile = cache(async (studentId: string): Promise<Studen
     threshold,
     rows,
     courses: courseViews,
+    notTaken: catalogue.map((c) => ({ code: c.code, semester: c.semester, plos: c.plos.map((p) => ploNumberById.get(String(p)) ?? 0) })),
   };
 });
 
@@ -441,22 +547,27 @@ export interface StudentsWithRows {
   students: StudentSummary[];
   /** Packed for transport; use useStudentSums / unpackSums. */
   sums: PackedSums;
+  /** Student id → what the remaining work can still change, per PLO. Empty unless asked for (`withOutlooks`). */
+  outlooks: Record<string, OutlookEntry[]>;
   plos: PloInfo[];
   threshold: number;
   /** "CS Curriculum 2024", for report headers. */
   curriculumName: string | null;
 }
 
-export async function getStudentsWithRows(filter: { advisor?: string; departmentId?: string | null }): Promise<StudentsWithRows> {
+export async function getStudentsWithRows(filter: { advisor?: string; departmentId?: string | null; withOutlooks?: boolean }): Promise<StudentsWithRows> {
   const query: Record<string, unknown> = { roles: "student" };
   if (filter.advisor) query.advisor = oid(filter.advisor);
   if (filter.departmentId) query.department = oid(filter.departmentId);
   const students = await User.find(query).sort({ cohortYear: 1, name: 1 }).lean();
   const curriculum = await getCurriculumForDepartment(filter.departmentId ?? null);
   const plos = curriculum ? await getPlos(curriculum._id) : [];
+  const ids = students.map((s) => s._id);
+  const [sums, outlooks] = await Promise.all([getAttainmentSums(ids), filter.withOutlooks ? getOutlooks(ids) : {}]);
   return {
     students: students.map(toStudentSummary),
-    sums: packSums(await getAttainmentSums(students.map((s) => s._id))),
+    sums: packSums(sums),
+    outlooks,
     plos,
     threshold: curriculum?.defaultThreshold ?? DEFAULT_THRESHOLD,
     curriculumName: curriculum?.name ?? null,
