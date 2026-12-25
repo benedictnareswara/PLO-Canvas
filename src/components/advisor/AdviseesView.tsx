@@ -26,6 +26,7 @@ export function AdviseesView({ data }: { data: StudentsWithRows }) {
           plos={data.plos}
           threshold={data.threshold}
           period={period}
+          outlooks={data.outlooks}
           exportName="advisees"
         />
       </Card>

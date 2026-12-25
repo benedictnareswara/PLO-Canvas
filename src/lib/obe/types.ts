@@ -52,3 +52,6 @@ export interface StudentSummary {
   cohortYear: number | null;
   advisorName?: string | null;
 }
+
+/** One PLO's outlook line, packed for transport: [PLO number, base, slope] (see Outlook in evidence.ts). */
+export type OutlookEntry = [plo: number, base: number, slope: number];

@@ -1,8 +1,26 @@
-# PLO-Canvas: OBE Gradebook & Analytics
+# PLO-Canvas
 
-A web app for **Outcome-Based Education (OBE)** at The American University of Indonesia. Lecturers enter grades by hand or import them from a Canvas gradebook CSV. Each assessment is mapped to **Program Learning Outcomes (PLOs)**, and the app shows how well students, classes and cohorts meet each PLO on spider (radar) charts.
+A gradebook for **Outcome-Based Education (OBE)**, built by a student team for The American University of Indonesia. Lecturers type grades or import a Canvas CSV, each assessment is mapped to **Program Learning Outcomes (PLOs)**, and the app shows which outcomes each student, class and cohort has reached.
 
-It comes with sample data for the **Computer Science 2024 curriculum** (its 10 PLOs and the 51 courses of curriculum Table 7) and 25 made-up students.
+It also answers the two questions a percentage always raises: *where does this number come from*, and *what would it take to reach the target?*
+
+![One PLO value explained: the average still needed to reach the target, and the courses and assessments behind the number](docs/images/evidence.png)
+
+| At-risk students, and who can still catch up this term | Cohorts compared, PLO by PLO |
+|---|---|
+| ![At-risk table with a "This term" column](docs/images/at-risk.png) | ![Cohort spider chart beside one lane per PLO](docs/images/cohorts.png) |
+
+**What is worth a look in the code**
+
+- **Every number can be traced.** [`evidence.ts`](src/lib/obe/evidence.ts) splits a cumulative PLO value into courses and assessments whose points add up exactly to the gap from the target. Tests check it against the main engine on 200 random transcripts.
+- **"What do I still need?" has an exact answer.** With the average on ungraded work as the unknown, the cumulative value is a straight line, so the needed score is solved instead of guessed. If even 100% isn't enough, it says so.
+- **Missing is not zero.** An outcome nobody has assessed yet leaves a gap in the spider chart; it is never drawn as 0%.
+- **All-or-nothing saves.** A grade save, its audit entries and the recalculation share one database transaction, and two people editing the same cell get a conflict to resolve instead of a lost grade.
+- **A real grid.** The gradebook works by keyboard, pastes blocks from Excel, undoes, and becomes a one-assessment grader on phones.
+
+The sample data is the university's **Computer Science 2024 curriculum** (10 PLOs and the 51 courses of its Table 7) with 25 made-up students.
+
+**Team:** [@benedictnareswara](https://github.com/benedictnareswara), [@Maynice](https://github.com/Maynice), [@BANGLEPI](https://github.com/BANGLEPI), [@Datwandude1](https://github.com/Datwandude1) and [@Maa286](https://github.com/Maa286). The [commit history](https://github.com/benedictnareswara/PLO-Canvas/commits/main) shows who built what.
 
 **Contents**
 
@@ -34,7 +52,6 @@ Docker runs both the app and its MongoDB 7 database, so nothing else needs insta
 | Next.js 16, React 19, TypeScript | The web app framework |
 | MongoDB 7 + Mongoose 9 | Database and data models |
 | Tailwind CSS 4 | Styling |
-| Recharts | Spider (radar) charts |
 | PapaParse, exceljs | Reading Canvas CSV files, exporting to Excel |
 | jose, bcryptjs | Login sessions and password hashing |
 | next-intl | English and Bahasa Indonesia |
@@ -168,6 +185,7 @@ These go in `.env` in the project folder (an older `.env.local` still works and 
 |---|---|---|
 | `MONGODB_URI` | Where the database is | `mongodb://localhost:27017/plo_canvas?replicaSet=rs0&directConnection=true` |
 | `JWT_SECRET` | Secret used to sign login sessions. **Must be changed** to a long random string | `change-me-to-a-long-random-string` |
+| `DEMO_MODE` | `1` turns the app into a read-only public demo: visitors pick a role instead of signing in. Never set it on a database with real people; see [docs/demo.md](docs/demo.md) | not set |
 | `APP_URL` | The app's address. When it starts with `https://`, the sign-in cookie is marked Secure, so set it to the real HTTPS address when the app is served over HTTPS | `http://localhost:3000` |
 
 The default `MONGODB_URI` is for `npm run dev`. The Docker app ignores it and uses the database container directly. To keep separate data sets, change only the database name (`plo_canvas`).
@@ -196,6 +214,7 @@ The default `MONGODB_URI` is for `npm run dev`. The Docker app ignores it and us
 | [docs/canvas-import.md](docs/canvas-import.md) | Step-by-step Canvas CSV import test, with sample files |
 | [docs/features.md](docs/features.md) | Features by role, keyboard shortcuts, and who can access what |
 | [docs/obe-engine.md](docs/obe-engine.md) | The formulas for PLO attainment |
+| [docs/demo.md](docs/demo.md) | Putting a read-only demo online |
 | [docs/architecture.md](docs/architecture.md) | Tech stack, folder layout, notes and limitations |
 | [docs/testing.md](docs/testing.md) | How to run the tests, the test plan, manual test results and the defect log |
 | [CHANGES.md](CHANGES.md) | Changes made for the signed proposal |

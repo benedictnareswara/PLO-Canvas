@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { canAccessOffering, getCurrentUser, requirePageUser } from "@/lib/auth/rbac";
 import { getOfferingDetail } from "@/lib/obe/queries";
-import { cohortAggregate, isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, cohortAggregate, isAtRisk } from "@/lib/obe/engine";
 import { formatPct } from "@/components/AtRiskBadge";
 import { ReportRadar } from "@/components/reports/ReportRadar";
 import { ReportSection, ReportShell, ReportTable } from "@/components/reports/ReportShell";
@@ -91,7 +91,7 @@ export default async function OfferingReport({ params }: Props) {
                 <td className="font-medium">{p.code}</td>
                 <td>{p.shortLabel}</td>
                 <td className="text-right tabular">
-                  {formatPct(s.mean)}
+                  {formatPct(s.mean, threshold)}
                   {isAtRisk(s.mean, threshold) && <strong>*</strong>}
                 </td>
                 <td className="text-right tabular">
@@ -114,7 +114,7 @@ export default async function OfferingReport({ params }: Props) {
               <th>{t("studentCol")}</th>
               {evidenced.map((p) => (
                 <th key={p.id} className="text-right">
-                  {p.number}
+                  {p.code}
                 </th>
               ))}
               <th className="text-right">{t("grade")}</th>
@@ -131,7 +131,7 @@ export default async function OfferingReport({ params }: Props) {
                 const v = attainment[s.id]?.[p.number] ?? null;
                 return (
                   <td key={p.id} className="text-right tabular">
-                    {v === null ? "—" : isAtRisk(v, threshold) ? <strong>{v.toFixed(1)}*</strong> : v.toFixed(1)}
+                    {v === null ? "—" : isAtRisk(v, threshold) ? <strong>{attainmentText(v, threshold)}*</strong> : v.toFixed(1)}
                   </td>
                 );
               })}

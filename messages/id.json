@@ -86,7 +86,8 @@
     "skipToContent": "Langsung ke konten",
     "accountMenu": "Menu akun",
     "breadcrumb": "Navigasi jejak",
-    "mainNav": "Navigasi utama"
+    "mainNav": "Navigasi utama",
+    "demoBanner": "Demo dengan mahasiswa dan nilai rekaan. Hanya baca: Anda bisa mengedit di layar, tetapi tidak ada yang disimpan."
   },
   "prefs": {
     "title": "Preferensi",
@@ -134,8 +135,6 @@
   "login": {
     "title": "Masuk",
     "subtitle": "Gunakan alamat email universitas Anda.",
-    "statTitle": "Capaian CPL",
-    "statBody": "Mahasiswa, kelas dan angkatan",
     "email": "Email",
     "emailPlaceholder": "nama@my.sampoernauniversity.ac.id",
     "password": "Kata sandi",
@@ -145,14 +144,15 @@
     "submit": "Masuk",
     "submitting": "Sedang masuk…",
     "invalid": "Email atau kata sandi salah. Periksa keduanya, lalu coba lagi.",
-    "heroTitle": "Penilaian berbasis capaian, diukur terhadap setiap Capaian Pembelajaran Lulusan.",
-    "heroBody": "Masukkan atau impor nilai sekali. Capaian dihitung per CPL, dibobot SKS lintas semester, dan dibandingkan dengan target program studi.",
-    "point1": "Impor gradebook Canvas dengan pemetaan CPL",
-    "point2": "Diagram jaring mahasiswa, kelas, dan angkatan",
-    "point3": "Deteksi mahasiswa berisiko untuk perwalian",
+    "heroTitle": "Lihat capaian yang sudah diraih mahasiswa, dan apa yang diperlukan untuk meraih sisanya.",
+    "heroBody": "Dosen memasukkan nilai sekali atau mengimpornya dari Canvas. PLO-Canvas mengubahnya menjadi capaian per CPL untuk mahasiswa, kelas, atau angkatan.",
     "footer": "Perhitungan mengikuti ketentuan DIKTI, LAM INFOKOM, dan IABEE.",
     "expired": "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan.",
-    "tooMany": "Terlalu banyak percobaan masuk yang gagal untuk email ini. Tunggu 15 menit lalu coba lagi."
+    "tooMany": "Terlalu banyak percobaan masuk yang gagal untuk email ini. Tunggu 15 menit lalu coba lagi.",
+    "sampleTitle": "Satu mahasiswa, sepuluh capaian",
+    "sampleCaption": "Contoh dengan nilai rekaan",
+    "sampleStudent": "Contoh mahasiswa",
+    "sampleAnswer": "{plo} berada di {value}. Rata-rata {score}% pada penilaian tersisa semester ini membawanya ke {target}%."
   },
   "table": {
     "sortAscending": "Diurutkan naik",
@@ -258,7 +258,7 @@
       "chartDescription": "Rata-rata capaian CPL tingkat mata kuliah setiap mahasiswa",
       "classMean": "Rata-rata kelas",
       "distributionTitle": "Sebaran capaian",
-      "distributionDescription": "Per CPL, untuk semua mahasiswa terdaftar",
+      "distributionDescription": "Satu titik per mahasiswa. Garis putus-putus adalah target {target}%.",
       "mean": "Rata-rata",
       "range": "Min–maks",
       "below": "Di bawah",
@@ -572,12 +572,11 @@
   "radar": {
     "noEvidence": "Belum ada bukti",
     "atRisk": "Berisiko",
-    "target": "Target (batas lulus)",
     "targetLine": "Target {value}%",
-    "chartLabel": "Diagram jaring CPL: {series}. Nilainya juga tersedia di tabel di bawah diagram.",
+    "chartLabel": "Diagram jaring CPL: {series}. Nilai yang sama tercantum di samping atau di bawah diagram.",
     "legend": "Legenda diagram",
     "focusHint": "Sorot seri ini",
-    "missing": "Belum ada bukti untuk {list}: digambar di pusat dan tidak dihitung berisiko.",
+    "missing": "Belum ada bukti untuk {list}: tidak digambar dan tidak dihitung berisiko.",
     "showTable": "Tampilkan nilai sebagai tabel",
     "tableLabel": "Nilai CPL"
   },
@@ -595,7 +594,15 @@
     "noneAtRisk": "Tidak ada mahasiswa dengan CPL di bawah target pada periode ini.",
     "atRiskPlos": "CPL berisiko",
     "exportCsv": "Mahasiswa (CSV)",
-    "exportXlsx": "Mahasiswa (Excel)"
+    "exportXlsx": "Mahasiswa (Excel)",
+    "recovery": {
+      "title": "Semester ini",
+      "hint": "Rata-rata nilai yang diperlukan pada penilaian tersisa semester ini agar semua CPL berisiko mencapai {target}%",
+      "needs": "Perlu {score}%",
+      "some": "{count} dari {total} terjangkau",
+      "outOfReach": "Tidak terjangkau",
+      "nothingLeft": "Tidak ada penilaian tersisa"
+    }
   },
   "advisees": {
     "title": "Mahasiswa Wali",
@@ -639,7 +646,10 @@
       "tableTitle": "Perbandingan angkatan",
       "tableDescription": "Rata-rata angkatan per CPL (n = mahasiswa yang memiliki bukti untuk CPL tersebut)",
       "outcome": "Capaian",
-      "printReport": "Cetak laporan"
+      "printReport": "Cetak laporan",
+      "lanesTitle": "Rata-rata angkatan per CPL",
+      "lanesDescription": "Diperbesar di sekitar target {target}%. Warnanya sama dengan diagram jaring.",
+      "noEvidence": "Belum ada bukti"
     },
     "atRisk": {
       "matrixTitle": "Matriks CPL angkatan",
@@ -705,10 +715,8 @@
     "chartDescription": "Capaian yang dibobot SKS terhadap batas lulus {target}%",
     "outcomesTitle": "Ringkasan capaian",
     "outcomesDescription": "Capaian kumulatif per CPL. Penanda menunjukkan target {target}%.",
-    "guidanceTitleSelf": "Yang perlu difokuskan",
-    "guidanceTitleStaff": "Tempat capaian ini dinilai",
-    "guidance": "{plo} di bawah target. CPL ini dinilai di {courses}.",
-    "guidanceNoCourse": "{plo} di bawah target. Tanyakan kepada dosen wali mata kuliah mana yang akan menilainya.",
+    "guidanceTitleSelf": "Yang diperlukan untuk mencapai target",
+    "guidanceTitleStaff": "Yang diperlukan untuk mencapai target",
     "noEvidence": "Belum ada bukti",
     "atRisk": "berisiko",
     "coursesTitle": "Mata kuliah dan nilai penilaian",
@@ -720,7 +728,16 @@
     "notGraded": "Belum dinilai",
     "weight": "bobot {value}%",
     "printTranscript": "Cetak transkrip",
-    "soFar": "sementara · {assessed}% nilai sudah dinilai"
+    "soFar": "sementara · {assessed}% nilai sudah dinilai",
+    "advice": {
+      "needs": "memerlukan rata-rata {score}% pada penilaian tersisa di {courses} untuk mencapai {target}%.",
+      "outOfReach": "tidak bisa mencapai target semester ini: nilai 100% pada semua penilaian tersisa menghasilkan {max}.",
+      "nothingLeft": "tidak memiliki penilaian tersisa semester ini.",
+      "next": "Mata kuliah berikutnya yang menilainya: {courses}."
+    },
+    "why": "Asal angka ini",
+    "whyLabel": "Asal angka {plo}",
+    "upcoming": "Belum berlangsung"
   },
   "admin": {
     "actions": "Tindakan",
@@ -1012,5 +1029,49 @@
     },
     "soFar": "sementara · {assessed}% dinilai",
     "curriculum": "CPL {name}"
+  },
+  "evidence": {
+    "below": "{points} poin di bawah target {target}%",
+    "above": "{points} poin di atas target {target}%",
+    "partsTitle": "Asal angka ini",
+    "partsDescription": "Poin yang ditambahkan atau dikurangi setiap mata kuliah terhadap target {target}%, dibobot SKS. Buka mata kuliah untuk melihat penilaiannya.",
+    "total": "Selisih dari {target}%, dari {sks} SKS",
+    "courseMeta": "{value} · {sks} SKS · semester {semester}",
+    "assessment": "Penilaian",
+    "score": "Nilai",
+    "weight": "Bobot",
+    "weightHint": "Bagian dari seluruh nilai CPL yang ditentukan penilaian ini",
+    "points": "Poin",
+    "missing": "Tidak ada nilai, jadi tidak dihitung: {list}",
+    "nothingLeft": "Tidak ada penilaian tersisa semester ini untuk CPL ini, jadi angkanya tetap sampai mata kuliah berikutnya.",
+    "needs": "Rata-rata {score}% pada penilaian tersisa mencapai target {target}%",
+    "safe": "Target aman: nilai 0% pada penilaian tersisa pun masih menghasilkan {min}",
+    "outOfReach": "Tidak terjangkau semester ini: 100% pada semua penilaian tersisa menghasilkan {max}",
+    "remaining": "Tersisa: {list}",
+    "ifAverage": "Jika rata-ratanya",
+    "sliderText": "{score}% pada penilaian tersisa menghasilkan {result}"
+  },
+  "demo": {
+    "note": "Mahasiswa dan nilai rekaan. Semua fitur bisa dicoba, tetapi tidak ada yang disimpan.",
+    "title": "Lihat sebagai",
+    "subtitle": "Tidak perlu akun.",
+    "roles": {
+      "faculty_head": {
+        "name": "Kepala program studi",
+        "body": "Angkatan dan mahasiswa di bawah target, dan siapa yang masih bisa mengejar"
+      },
+      "lecturer": {
+        "name": "Dosen",
+        "body": "Buku nilai seperti spreadsheet dan impor CSV Canvas"
+      },
+      "student": {
+        "name": "Mahasiswa",
+        "body": "Capaian sendiri, asal setiap angka, dan nilai yang perlu dicapai"
+      },
+      "superadmin": {
+        "name": "Administrator",
+        "body": "Kurikulum, mata kuliah, kelas, dan akun"
+      }
+    }
   }
 }

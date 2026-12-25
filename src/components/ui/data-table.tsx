@@ -2,7 +2,7 @@
 
 /**
  * The shared table used across the app (classes, students, grades). It adds sorting, a search box,
- * paging, and a compact/comfortable density switch. The header row has the blue gradient.
+ * paging, and a compact/comfortable density switch. The header row is solid navy.
  * On narrow phone screens each row turns into a stacked card so it stays readable.
  * TanStack Table does the sorting and paging maths; this file does the look.
  */
@@ -338,7 +338,7 @@ export function DataTable<T>({
           <table role="table" className={cn("ui-dt w-full border-separate border-spacing-0 text-sm", stackOnNarrow && "ui-dt-stack")}>
             <thead role="rowgroup">
               {table.getHeaderGroups().map((hg) => (
-                <tr role="row" key={hg.id} className="bg-linear-to-r from-(--brand-grad-from) to-(--brand-grad-to)">
+                <tr role="row" key={hg.id} className="bg-brand">
                   {hg.headers.map((header, i) => {
                     const meta = header.column.columnDef.meta;
                     const sorted = header.column.getIsSorted();
@@ -353,8 +353,8 @@ export function DataTable<T>({
                         aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : canSort ? "none" : undefined}
                         className={cn(
                           "px-3 py-3 text-left text-xs font-semibold whitespace-nowrap text-brand-fg first:pl-5 last:pr-5",
-                          maxHeight && "sticky top-0 z-10 bg-(--brand-grad-from)",
-                          stickyFirstColumn && i === 0 && "sticky left-0 z-20 bg-(--brand-grad-from)",
+                          maxHeight && "sticky top-0 z-10 bg-brand",
+                          stickyFirstColumn && i === 0 && "sticky left-0 z-20 bg-brand",
                           meta?.numeric && "text-right",
                           meta?.className,
                         )}

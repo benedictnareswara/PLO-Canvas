@@ -1,5 +1,5 @@
 import { AlertTriangle } from "lucide-react";
-import { isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, isAtRisk } from "@/lib/obe/engine";
 import { cn } from "@/components/ui";
 
 /**
@@ -22,7 +22,7 @@ export function HeatValue({ value, threshold, className }: { value: number | nul
   return (
     <span className={cn("inline-flex items-center justify-center gap-1 tabular", risk && "font-semibold text-risk", className)}>
       {risk && <AlertTriangle className="size-3 shrink-0" aria-hidden />}
-      {value.toFixed(1)}
+      {attainmentText(value, threshold)}
     </span>
   );
 }

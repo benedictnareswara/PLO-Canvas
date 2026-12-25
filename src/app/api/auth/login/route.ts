@@ -4,6 +4,7 @@ import { apiHandler, HttpError } from "@/lib/auth/rbac";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { SESSION_COOKIE, homeForRoles, sessionCookieOptions, signSession } from "@/lib/auth/session";
 import { loginThrottle } from "@/lib/auth/throttle";
+import { isDemo } from "@/lib/demo";
 import { User, type Role } from "@/models";
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS, isLocale } from "@/i18n/config";
 
@@ -34,9 +35,9 @@ export const POST = apiHandler(async (req) => {
   // Language follows the account; an account that never chose one adopts the sign-in page's choice.
   if (isLocale(user.locale)) {
     res.cookies.set(LOCALE_COOKIE, user.locale, LOCALE_COOKIE_OPTIONS);
-  } else {
+  } else if (!isDemo()) {
     const fromCookie = req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]+)`))?.[1];
     if (isLocale(fromCookie)) await User.updateOne({ _id: user._id }, { $set: { locale: fromCookie } });
   }
   return res;
-});
+}, { allowInDemo: true }); // signing in changes no data in demo mode

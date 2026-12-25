@@ -26,17 +26,17 @@ export function cn(...inputs: ClassValue[]) {
 /*
  * One button design everywhere: a pill with a soft shadow. The "variant" only changes the colour,
  * so you pick it by how important the action is:
- *   primary      - the main action on a screen (Save, Import). Blue gradient. Use one per area.
+ *   primary      - the main action on a screen (Save, Import). Solid navy. Use one per area.
  *   secondary    - a normal action (Cancel, Export). White with a border.
  *   ghost        - a quiet action. Just text, a light background shows on hover.
- *   danger       - an action that deletes or cannot be undone (Delete). Red gradient.
+ *   danger       - an action that deletes or cannot be undone (Delete). Solid red.
  *   danger-ghost - a quiet delete, such as a small "Remove" link in a list. Red text only.
  */
 const buttonVariants = {
-  primary: "bg-linear-to-b from-(--brand-grad-from) to-(--brand-grad-to) text-brand-fg shadow-e1 hover:brightness-110",
+  primary: "bg-brand text-brand-fg shadow-e1 hover:bg-brand-hover",
   secondary: "bg-surface text-brand border border-border-strong shadow-e1 hover:bg-brand-soft",
   ghost: "text-foreground hover:bg-brand-soft",
-  danger: "bg-linear-to-b from-risk to-[color-mix(in_oklab,var(--risk),black_16%)] text-solid-fg shadow-e1 hover:brightness-110",
+  danger: "bg-risk text-solid-fg shadow-e1 hover:bg-[color-mix(in_oklab,var(--risk),black_12%)]",
   "danger-ghost": "text-risk hover:bg-risk-soft",
 };
 
@@ -114,7 +114,7 @@ export function ButtonLink({
 
 /** A white rounded box with a thin border. Content on a page is grouped into cards. */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("overflow-clip rounded-xl border border-border bg-linear-to-b from-surface to-[color-mix(in_oklab,var(--surface),var(--brand-soft)_30%)] shadow-e1", className)} {...props} />;
+  return <div className={cn("overflow-clip rounded-xl border border-border bg-surface shadow-e1", className)} {...props} />;
 }
 
 /** The top strip of a card: a title, an optional small description, and optional buttons on the right. */

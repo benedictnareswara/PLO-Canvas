@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { PloRadar } from "@/components/charts/PloRadarLazy";
+import { PloRadar } from "@/components/charts/PloRadar";
+import { PloLanes } from "@/components/charts/PloLanes";
 import { SERIES } from "@/components/charts/series";
 import { AtRiskBadge } from "@/components/AtRiskBadge";
 import { FilterBar, PeriodPicker, useAnalyticsFilters } from "@/components/analytics/filters";
@@ -106,12 +107,29 @@ export function CohortDashboard({ data }: { data: StudentsWithRows }) {
         />
         <CardBody>
           {shown.length ? (
-            <PloRadar
-              plos={data.plos}
-              threshold={data.threshold}
-              height={440}
-              series={shown.map((c) => ({ key: `c${c.year}`, label: t("seriesLabel", { year: c.year, n: withData(c) }), values: c.mean }))}
-            />
+            <div className="grid items-center gap-x-10 gap-y-6 xl:grid-cols-2">
+              <PloRadar
+                plos={data.plos}
+                threshold={data.threshold}
+                showTable={false}
+                series={shown.map((c) => ({ key: `c${c.year}`, label: t("seriesLabel", { year: c.year, n: withData(c) }), values: c.mean }))}
+              />
+              <div>
+                <h3 className="text-sm font-semibold">{t("lanesTitle")}</h3>
+                <p className="mb-3 text-xs text-muted">{t("lanesDescription", { target: data.threshold })}</p>
+                <PloLanes
+                  plos={data.plos}
+                  threshold={data.threshold}
+                  label={t("lanesTitle")}
+                  empty={t("noEvidence")}
+                  points={(plo) =>
+                    shown.flatMap((c, i) =>
+                      c.mean[plo] === null ? [] : [{ key: String(c.year), label: t("classOf", { year: c.year }), value: c.mean[plo]!, color: SERIES[i].color, marker: SERIES[i].marker }],
+                    )
+                  }
+                />
+              </div>
+            </div>
           ) : (
             <p className="py-16 text-center text-sm text-muted">{t("pickCohort")}</p>
           )}

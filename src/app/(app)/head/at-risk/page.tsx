@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AtRiskPage() {
   const user = await requirePageUser("faculty_head");
   const t = await getTranslations("analytics.pages");
-  const data = await getStudentsWithRows({ departmentId: user.department });
+  const data = await getStudentsWithRows({ departmentId: user.department, withOutlooks: true });
   return (
     <>
       <PageHeader title={t("atRiskTitle")} description={t("atRiskDescription")} />

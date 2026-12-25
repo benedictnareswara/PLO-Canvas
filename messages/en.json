@@ -86,7 +86,8 @@
     "skipToContent": "Skip to content",
     "accountMenu": "Account menu",
     "breadcrumb": "Breadcrumb",
-    "mainNav": "Main navigation"
+    "mainNav": "Main navigation",
+    "demoBanner": "Demo with made-up students and grades. It is read-only: you can edit on screen, but nothing is saved."
   },
   "prefs": {
     "title": "Preferences",
@@ -134,8 +135,6 @@
   "login": {
     "title": "Sign in",
     "subtitle": "Use your university email address.",
-    "statTitle": "PLO attainment",
-    "statBody": "Student, class and cohort",
     "email": "Email",
     "emailPlaceholder": "name@my.sampoernauniversity.ac.id",
     "password": "Password",
@@ -145,14 +144,15 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "invalid": "Email or password is incorrect. Check both and try again.",
-    "heroTitle": "Outcome-based grading, measured against every Program Learning Outcome.",
-    "heroBody": "Enter or import grades once. Attainment is calculated per PLO, weighted by SKS across semesters, and compared with your department's target.",
-    "point1": "Canvas gradebook import with PLO mapping",
-    "point2": "Student, class and cohort spider charts",
-    "point3": "At-risk detection for academic advising",
+    "heroTitle": "See which outcomes a student has reached, and what it takes to reach the rest.",
+    "heroBody": "Lecturers enter grades once or import them from Canvas. PLO-Canvas turns them into attainment per Program Learning Outcome, for a student, a class or a cohort.",
     "footer": "Calculations follow DIKTI, LAM INFOKOM and IABEE conventions.",
     "expired": "Your session ended. Sign in again to continue.",
-    "tooMany": "Too many failed sign-ins for this email. Wait 15 minutes and try again."
+    "tooMany": "Too many failed sign-ins for this email. Wait 15 minutes and try again.",
+    "sampleTitle": "One student, ten outcomes",
+    "sampleCaption": "Example with made-up grades",
+    "sampleStudent": "Example student",
+    "sampleAnswer": "{plo} is at {value}. An average of {score}% on the work left this term brings it to {target}%."
   },
   "table": {
     "sortAscending": "Sorted ascending",
@@ -258,7 +258,7 @@
       "chartDescription": "Mean of each student's course-level PLO attainment",
       "classMean": "Class mean",
       "distributionTitle": "Achievement distribution",
-      "distributionDescription": "Per PLO, across enrolled students",
+      "distributionDescription": "One dot per student. The dashed line is the {target}% target.",
       "mean": "Mean",
       "range": "Min–max",
       "below": "Below",
@@ -572,12 +572,11 @@
   "radar": {
     "noEvidence": "No evidence yet",
     "atRisk": "At risk",
-    "target": "Target (passing line)",
     "targetLine": "Target {value}%",
-    "chartLabel": "PLO spider chart: {series}. The values are also in the table below the chart.",
+    "chartLabel": "PLO spider chart: {series}. The same values are listed next to or below the chart.",
     "legend": "Chart legend",
     "focusHint": "Highlight this series",
-    "missing": "No evidence yet for {list}: drawn at the centre and not counted as at risk.",
+    "missing": "No evidence yet for {list}: left out of the shape and not counted as at risk.",
     "showTable": "Show values as a table",
     "tableLabel": "PLO values"
   },
@@ -595,7 +594,15 @@
     "noneAtRisk": "No student has a PLO below target for this period.",
     "atRiskPlos": "At-risk PLOs",
     "exportCsv": "Students (CSV)",
-    "exportXlsx": "Students (Excel)"
+    "exportXlsx": "Students (Excel)",
+    "recovery": {
+      "title": "This term",
+      "hint": "The average score needed on the work left this term to bring every at-risk PLO to {target}%",
+      "needs": "Needs {score}%",
+      "some": "{count} of {total} reachable",
+      "outOfReach": "Out of reach",
+      "nothingLeft": "Nothing left to assess"
+    }
   },
   "advisees": {
     "title": "My Advisees",
@@ -639,7 +646,10 @@
       "tableTitle": "Cohort comparison",
       "tableDescription": "Cohort mean per PLO (n = students with evidence for that PLO)",
       "outcome": "Outcome",
-      "printReport": "Print report"
+      "printReport": "Print report",
+      "lanesTitle": "Cohort means, PLO by PLO",
+      "lanesDescription": "Zoomed in around the {target}% target. The colours match the spider chart.",
+      "noEvidence": "No evidence yet"
     },
     "atRisk": {
       "matrixTitle": "Cohort PLO matrix",
@@ -705,10 +715,8 @@
     "chartDescription": "SKS-weighted attainment against the {target}% passing line",
     "outcomesTitle": "Outcome summary",
     "outcomesDescription": "Cumulative attainment per PLO. The marker shows the {target}% target.",
-    "guidanceTitleSelf": "Where to focus",
-    "guidanceTitleStaff": "Where these outcomes are assessed",
-    "guidance": "{plo} is below target. It's assessed in {courses}.",
-    "guidanceNoCourse": "{plo} is below target. Ask your academic advisor which upcoming courses assess it.",
+    "guidanceTitleSelf": "What it takes to reach the target",
+    "guidanceTitleStaff": "What it takes to reach the target",
     "noEvidence": "No evidence yet",
     "atRisk": "at risk",
     "coursesTitle": "Courses and assessment scores",
@@ -720,7 +728,16 @@
     "notGraded": "Not graded",
     "weight": "weight {value}%",
     "printTranscript": "Print transcript",
-    "soFar": "so far · {assessed}% of grade assessed"
+    "soFar": "so far · {assessed}% of grade assessed",
+    "advice": {
+      "needs": "needs an average of {score}% on the remaining work in {courses} to reach {target}%.",
+      "outOfReach": "can't reach the target this term: 100% on everything left gives {max}.",
+      "nothingLeft": "has nothing left to assess this term.",
+      "next": "Next courses that assess it: {courses}."
+    },
+    "why": "Where this number comes from",
+    "whyLabel": "Where the {plo} number comes from",
+    "upcoming": "Still to come"
   },
   "admin": {
     "actions": "Actions",
@@ -1012,5 +1029,49 @@
     },
     "soFar": "so far · {assessed}% assessed",
     "curriculum": "PLOs of {name}"
+  },
+  "evidence": {
+    "below": "{points} points below the {target}% target",
+    "above": "{points} points above the {target}% target",
+    "partsTitle": "Where the number comes from",
+    "partsDescription": "Points each course adds to or takes from the {target}% target, weighted by SKS. Open a course to see its assessments.",
+    "total": "Difference from {target}%, over {sks} SKS",
+    "courseMeta": "{value} · {sks} SKS · semester {semester}",
+    "assessment": "Assessment",
+    "score": "Score",
+    "weight": "Weight",
+    "weightHint": "Share of the whole PLO value decided by this assessment",
+    "points": "Points",
+    "missing": "No score, so not counted: {list}",
+    "nothingLeft": "Nothing left this term is assessed for this PLO, so the number stays where it is until a later course.",
+    "needs": "An average of {score}% on the remaining work reaches the {target}% target",
+    "safe": "On target whatever happens: even 0% on the remaining work leaves {min}",
+    "outOfReach": "Out of reach this term: 100% on everything left gives {max}",
+    "remaining": "Remaining: {list}",
+    "ifAverage": "If the average is",
+    "sliderText": "{score}% on the remaining work leads to {result}"
+  },
+  "demo": {
+    "note": "Made-up students and grades. You can try everything, but nothing is saved.",
+    "title": "Look around as",
+    "subtitle": "No account needed.",
+    "roles": {
+      "faculty_head": {
+        "name": "Faculty head",
+        "body": "Which cohorts and students are below target, and who can still catch up"
+      },
+      "lecturer": {
+        "name": "Lecturer",
+        "body": "Spreadsheet gradebook and Canvas CSV import"
+      },
+      "student": {
+        "name": "Student",
+        "body": "Own outcomes, what is behind each number and what to score next"
+      },
+      "superadmin": {
+        "name": "Administrator",
+        "body": "Curriculum, courses, classes and accounts"
+      }
+    }
   }
 }

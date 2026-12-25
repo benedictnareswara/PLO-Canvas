@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Lightbulb } from "lucide-react";
-import { PloRadar } from "@/components/charts/PloRadarLazy";
+import { ArrowRight, ChevronDown, Lightbulb } from "lucide-react";
+import { PloRadar } from "@/components/charts/PloRadar";
+import { PloEvidenceDialog } from "@/components/PloEvidenceDialog";
 import { PloCell, formatPct } from "@/components/AtRiskBadge";
 import { PeriodPicker, useAnalyticsFilters } from "@/components/analytics/filters";
 import { Badge, Card, CardBody, CardHeader, Meter, SummaryStrip, cn } from "@/components/ui";
 import { atRiskPlos, cumulativeForStudent, rowsToSums, toPloValues } from "@/lib/obe/aggregate";
 import { isAtRisk, isFullyAssessed } from "@/lib/obe/engine";
+import { neededScore, outlookAt, ploOutlook } from "@/lib/obe/evidence";
 import { inPeriod } from "@/lib/obe/semesters";
 import type { StudentCourseView, StudentProfileData } from "@/lib/obe/queries";
 
@@ -31,11 +33,15 @@ export function StudentProfile({ data, audience }: { data: StudentProfileData; a
   const evidenced = Object.values(values).filter((v) => v !== null).length;
   const ploCode = (n: number) => plos.find((p) => p.number === n)?.code ?? `PLO ${n}`;
 
-  // Where each at-risk PLO is assessed: the courses in this period that produced a value for it.
-  const guidance = risky.map((n) => ({
-    plo: n,
-    courses: visibleCourses.filter((c) => c.plo[n] !== null && c.plo[n] !== undefined).map((c) => c.code),
-  }));
+  const [explained, setExplained] = useState<number | null>(null);
+  // What to do about each at-risk PLO. Remaining work changes the cumulative value, so this
+  // always speaks about the cumulative view, whatever period is on screen.
+  const cumulative = useMemo(() => toPloValues(cumulativeForStudent(sums, student.id), plos), [sums, student.id, plos]);
+  const advice = atRiskPlos(cumulative, threshold).map((n) => {
+    const outlook = ploOutlook(courses, n);
+    const next = data.notTaken.filter((c) => c.plos.includes(n)).slice(0, 3).map((c) => c.code);
+    return { plo: n, outlook, need: outlook && neededScore(outlook, threshold), next };
+  });
 
   return (
     <div className="space-y-6">
@@ -56,26 +62,31 @@ export function StudentProfile({ data, audience }: { data: StudentProfileData; a
       <PeriodPicker value={period} onChange={setPeriod} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
+        {/* The outcome list is long: on wide screens the chart stays in view beside it. */}
+        <Card className="self-start xl:sticky xl:top-6">
           <CardHeader title={t("chartTitle")} description={t("chartDescription", { target: threshold })} />
           <CardBody>
-            <PloRadar plos={plos} threshold={threshold} series={[{ key: "student", label: student.name, values }]} />
+            <PloRadar plos={plos} threshold={threshold} series={[{ key: "student", label: student.name, values }]} onSelect={setExplained} />
           </CardBody>
         </Card>
 
         <Card>
           <CardHeader title={t("outcomesTitle")} description={t("outcomesDescription", { target: threshold })} />
-          {guidance.length > 0 && (
+          {advice.length > 0 && (
             <div className="border-b border-border bg-warn-soft/60 px-5 py-3">
               <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-warn">
                 <Lightbulb className="size-4" aria-hidden /> {audience === "self" ? t("guidanceTitleSelf") : t("guidanceTitleStaff")}
               </p>
-              <ul className="space-y-1 text-sm">
-                {guidance.map((g) => (
-                  <li key={g.plo}>
-                    {g.courses.length
-                      ? t("guidance", { plo: ploCode(g.plo), courses: g.courses.join(", "), count: g.courses.length })
-                      : t("guidanceNoCourse", { plo: ploCode(g.plo) })}
+              <ul className="space-y-1.5 text-sm">
+                {advice.map((a) => (
+                  <li key={a.plo}>
+                    <span className="font-medium">{ploCode(a.plo)}</span>{" "}
+                    {!a.outlook
+                      ? t("advice.nothingLeft")
+                      : a.need === null
+                        ? t("advice.outOfReach", { max: formatPct(outlookAt(a.outlook, 100), threshold) })
+                        : t("advice.needs", { score: a.need!, target: threshold, courses: a.outlook.upcoming.map((u) => u.code).join(", ") })}
+                    {(!a.outlook || a.need === null) && a.next.length > 0 && ` ${t("advice.next", { courses: a.next.join(", ") })}`}
                   </li>
                 ))}
               </ul>
@@ -92,14 +103,24 @@ export function StudentProfile({ data, audience }: { data: StudentProfileData; a
                       <span className="font-medium">{p.code}</span> <span className="text-muted">· {p.shortLabel}</span>
                     </div>
                     <span className={cn("text-sm tabular", risk ? "font-semibold text-risk" : v === null ? "text-muted" : "font-medium")}>
-                      {v === null ? t("noEvidence") : formatPct(v)}
+                      {v === null ? t("noEvidence") : formatPct(v, threshold)}
                       {risk && <span className="sr-only"> {t("atRisk")}</span>}
                     </span>
                   </div>
-                  <Meter value={v} target={threshold} tone={v === null ? "brand" : risk ? "risk" : "ok"} label={`${p.code}: ${v === null ? t("noEvidence") : formatPct(v)}`} />
+                  <Meter value={v} target={threshold} tone={v === null ? "brand" : risk ? "risk" : "ok"} label={`${p.code}: ${v === null ? t("noEvidence") : formatPct(v, threshold)}`} />
                   <p className="mt-1 line-clamp-2 text-xs text-muted" title={p.description}>
                     {p.description}
                   </p>
+                  {v !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setExplained(p.number)}
+                      aria-label={t("whyLabel", { plo: p.code })}
+                      className="mt-1 inline-flex items-center gap-1 rounded text-xs font-medium text-brand underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      {t("why")} <ArrowRight className="size-3" aria-hidden />
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -121,6 +142,15 @@ export function StudentProfile({ data, audience }: { data: StudentProfileData; a
           </ul>
         )}
       </Card>
+
+      <PloEvidenceDialog
+        plo={plos.find((p) => p.number === explained) ?? null}
+        onClose={() => setExplained(null)}
+        courses={visibleCourses}
+        outlook={period === "all" && explained !== null ? ploOutlook(courses, explained) : undefined}
+        target={threshold}
+        studentName={student.name}
+      />
     </div>
   );
 }
@@ -171,7 +201,7 @@ function CourseCard({ course }: { course: StudentCourseView }) {
             {course.assessments.map((a) => (
               <li key={a.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-3 py-2 text-sm sm:grid-cols-[1fr_7rem_4rem_auto]">
                 <span className="font-medium">{a.title}</span>
-                <span className="text-right tabular">{a.score === null ? <span className="text-muted">{t("notGraded")}</span> : `${a.score} / ${a.maxPoints}`}</span>
+                <span className="text-right tabular">{a.score === null ? <span className="text-muted">{a.upcoming ? t("upcoming") : t("notGraded")}</span> : `${a.score} / ${a.maxPoints}`}</span>
                 <span className="text-xs text-muted tabular sm:text-right sm:text-sm sm:text-foreground">
                   {formatPct(a.pct)}
                   {a.gradeWeight ? <span className="sm:hidden"> · {t("weight", { value: a.gradeWeight })}</span> : null}

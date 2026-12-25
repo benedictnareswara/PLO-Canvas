@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requirePageUser, hasRole } from "@/lib/auth/rbac";
+import { isDemo } from "@/lib/demo";
 import { User } from "@/models";
 import { AppShell, type NavSection } from "@/components/AppShell";
 
@@ -45,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <AppShell user={{ id: user.id, name: user.name, email: user.email, roles: user.roles }} sections={sections}>
+    <AppShell user={{ id: user.id, name: user.name, email: user.email, roles: user.roles }} sections={sections} demo={isDemo()}>
       {children}
     </AppShell>
   );

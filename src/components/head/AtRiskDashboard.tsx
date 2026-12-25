@@ -15,7 +15,7 @@ import { downloadCsv, safeFilename } from "@/lib/export/csv";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { useCurrentHref } from "@/lib/hooks/useCurrentHref";
 import { useUrlState } from "@/lib/hooks/useUrlState";
-import { isAtRisk } from "@/lib/obe/engine";
+import { attainmentText, isAtRisk } from "@/lib/obe/engine";
 import { summarizeCohorts, unpackSums, type CohortSummary } from "@/lib/obe/aggregate";
 import type { StudentsWithRows } from "@/lib/obe/queries";
 import type { PloInfo } from "@/lib/obe/types";
@@ -46,7 +46,7 @@ export function AtRiskDashboard({ data }: { data: StudentsWithRows }) {
         onClick={() => setDrill(active ? null : { year: c.year, plo: p.number })}
         disabled={below === 0}
         aria-expanded={below ? active : undefined}
-        aria-label={t("cellLabel", { cohort: c.year, plo: p.code, mean: mean.toFixed(1), below })}
+        aria-label={t("cellLabel", { cohort: c.year, plo: p.code, mean: attainmentText(mean, threshold), below })}
         style={heatStyle(mean, threshold)}
         className={cn(
           "inline-flex w-full min-w-36 items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm transition-shadow duration-(--dur-1)",
@@ -158,6 +158,7 @@ export function AtRiskDashboard({ data }: { data: StudentsWithRows }) {
           threshold={threshold}
           period={period}
           initialAtRiskOnly
+          outlooks={data.outlooks}
           exportName="students-at-risk"
         />
       </Card>
@@ -235,7 +236,7 @@ function DrillDown({
               <div className="text-xs text-muted tabular">NIM {s.studentId}</div>
             </div>
             <div className="w-24 text-right">
-              <div className="font-semibold text-risk tabular">{formatPct(s.values[plo.number])}</div>
+              <div className="font-semibold text-risk tabular">{formatPct(s.values[plo.number], threshold)}</div>
               <div className="text-xs text-muted tabular">{t("gap", { gap: (threshold - (s.values[plo.number] ?? 0)).toFixed(1) })}</div>
             </div>
             <div className="flex min-w-32 flex-1 flex-wrap gap-1">
